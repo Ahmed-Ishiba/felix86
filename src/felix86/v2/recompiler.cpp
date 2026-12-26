@@ -1595,6 +1595,7 @@ ZydisMnemonic Recompiler::decode(u64 rip, ZydisDecodedInstruction& instruction, 
         if (!ZYAN_SUCCESS(status)) {
             if (ok_to_fail) {
                 WARN("Failed to decode instruction at 0x%016lx", rip);
+                instruction.mnemonic = status == ZYDIS_STATUS_INSTRUCTION_TOO_LONG ? ZYDIS_MNEMONIC_HLT : ZYDIS_MNEMONIC_UD2;
                 return ZYDIS_MNEMONIC_INVALID;
             }
             ERROR("Failed to decode instruction at 0x%016lx", rip);
@@ -2818,7 +2819,6 @@ bool Recompiler::discoverInstructions(u64 rip, bool& superblocks) {
             return false;
         }
         if (mnemonic == ZYDIS_MNEMONIC_INVALID) {
-            instruction.mnemonic = ZYDIS_MNEMONIC_UD2;
             instruction.length = 1;
             decode_failed = true;
         }
